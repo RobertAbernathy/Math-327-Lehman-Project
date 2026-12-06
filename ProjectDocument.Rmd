@@ -153,4 +153,40 @@ elecpokemon <- subset(pokemon, pokemon$type_1=="electric"|pokemon$type_2=="elect
 nonelecpokemon <- subset(pokemon, pokemon$type_1!="electric"&pokemon$type_2!="electric")
 t.test(x=elecpokemon$speed, y=nonelecpokemon$speed, alternative = "greater")
 ```
-Since the p-value is less than 0.05, we can reject the null hypothesis and say electric type pokemon are faster than non-electric pokemon.
+Since the p-value is less than 0.05, we can reject the null hypothesis and say electric type pokemon are faster than non-electric pokemon.  
+  
+---
+  
+I will now compare a linear model of the whole group and compare it against two subsets of water-type pokemon and normal-type pokemon. I will model catch rate as the dependent variable and use the independent variables height, weight, and speed. First the whole group.  
+```{r fig.width=9}
+wholeLm <- lm(pokemonNoOutliers$capture_rate ~
+                pokemonNoOutliers$weight_hg+
+                pokemonNoOutliers$height_dm+
+                pokemonNoOutliers$speed)
+summary(wholeLm)
+```
+All the independent variables have small p-values so they are likely not zero. The R-squared is not that large at only 0.2389 adjusted. The overall group model is not that good of a model.  
+I will now make a model for the water-type pokemon. This is likely to be about the same or worse because of the large variation in kinds of water-type pokemon, such as containing all of large sea-monsters, small agile fish, ducks, and sea mammals.   
+```{r fig.width=9}
+waterpokemon <- subset(pokemonNoOutliers,
+                       pokemonNoOutliers$type_1=="water" |
+                         pokemonNoOutliers$type_2=="water")
+waterLm <- lm(waterpokemon$capture_rate ~
+                waterpokemon$weight_hg+
+                waterpokemon$height_dm+
+                waterpokemon$speed)
+summary(waterLm)
+```
+This one is worse than the overall model. It has a worse R-squared and height is likely not statistically significant.  
+I will now do a model for "normal" type pokemon. Normal-type pokemon contains the majority of the mammal like pokemon like dogs, rodents, and bears. The model likely going be slightly more accurate due to them having more, as per the name, normal weights and heights.   
+```{r fig.width=9}
+normalpokemon <- subset(pokemonNoOutliers,
+                        pokemonNoOutliers$type_1=="normal" |
+                          pokemonNoOutliers$type_2=="normal")
+normalLm <- lm(normalpokemon$capture_rate ~
+                 normalpokemon$weight_hg+
+                 normalpokemon$height_dm+
+                 normalpokemon$speed)
+summary(normalLm)
+```
+The model does indeed come out slightly better than the overall one. Its R-squared is about 0.1 points higher. Noticeably the weight has come to have a decent chance of being statistically insignificant. The height coefficient has made a large decrease of over 2 points. This is possibly attributable to the mammal like features making them grow by a large amount when they evolve into stronger and harder to catch pokemon.
